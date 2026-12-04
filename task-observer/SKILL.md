@@ -1,6 +1,6 @@
 ---
 name: task-observer
-description: Observe repeated work in Cursor sessions, log the evidence, and propose new or improved skills — only with user approval. Use at session start and during a weekly review, or when the user repeats a task, corrects the agent, restates a preference, or asks what could become a skill. Semi-automatic by design: it observes and proposes, it never silently rewrites a skill.
+description: "Observe repeated work in coding-agent sessions, log the evidence, and propose new or improved skills, only with user approval. Use at session start and during a weekly review, or when the user repeats a task, corrects the agent, restates a preference, or asks what could become a skill. Semi-automatic by design: it observes and proposes, it never silently rewrites a skill."
 ---
 
 # task-observer
@@ -12,7 +12,7 @@ The more you use it, the better its proposals get — because it collects eviden
 - This is **not** a background daemon and **not** fully automatic. There is no published Cursor-native observer that watches silently and writes new skills on its own.
 - It works only when it is loaded in the session. That is why activation (below) matters: installing the skill alone does nothing.
 - **Nothing touches a skill until the user approves it.** Every change is staged as a draft first.
-- The mature upstream version of this idea is `task-observer` in `rebelytics/one-skill-to-rule-them-all` (2,500+ observations across 87 skills, per the author). Install it with `npx skills add rebelytics/one-skill-to-rule-them-all --skill task-observer` if you prefer the upstream skill to this local adaptation. Its activation docs are Claude-Code-centric (`CLAUDE.md`); the Cursor adaptation below is the equivalent for this repo.
+- The mature upstream version of this idea is `task-observer` in `rebelytics/one-skill-to-rule-them-all` (its README reports 2,600+ observations across 88 skills, author-reported and not verified here; licensed CC BY 4.0, and no text from it is copied into this skill). Install it with `npx skills add rebelytics/one-skill-to-rule-them-all --skill task-observer` if you prefer the upstream skill to this local adaptation. Its activation docs are Claude-Code-centric (`CLAUDE.md`); the Cursor adaptation below is the equivalent for this repo.
 
 ## When to use
 
@@ -51,7 +51,7 @@ Log:
 Do NOT log:
 - One-off tasks.
 - Secrets, credentials, connection strings, or personal data.
-- **Any code or data from a project the user has excluded from AI assistance** — for example a government/court project under a client AI ban. Do not observe, log, or summarise that project's work at all. If a session touches such a project, skip observation for that session entirely.
+- **Any code or data from a project the user has excluded from AI assistance** — for example a client project where AI tools were restricted by contract or policy. Do not observe, log, or summarise that project's work at all. If a session touches such a project, skip observation for that session entirely.
 
 ## 3. How to log
 
@@ -78,7 +78,7 @@ When the user runs a review (or at the start of a session if unreviewed entries 
 2. Group entries by candidate skill. Drop one-offs and anything that no longer repeats.
 3. For each surviving candidate, draft the skill (or the small change to an existing skill) using the `skill-creator` pattern: correct frontmatter (`name` matching the folder, `description` as the trigger), body under 500 lines, progressive disclosure, 2–3 test prompts.
 4. **Present the draft and wait for approval.** Mark the entry `Status: approved` or `Status: rejected — <reason>` only after the user decides.
-5. On approval, write the skill to `.cursor/skills/<name>/SKILL.md` (project) or `~/.cursor/skills/<name>/SKILL.md` (global), and verify the frontmatter and folder name match.
+5. On approval, write the skill to `.agents/skills/<name>/SKILL.md` (project) or `~/.agents/skills/<name>/SKILL.md` (global), and verify the frontmatter and folder name match.
 
 ## 5. Updating an existing skill
 

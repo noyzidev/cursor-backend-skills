@@ -20,7 +20,7 @@ Find the right skill for the job — or say honestly that none exists yet.
 Extract from the user's description:
 - The task (what it must do, in one sentence).
 - The trigger (when it should run).
-- The scope: this project only (`.cursor/skills/`) or every project (`~/.cursor/skills/`).
+- The scope: this project only (`.agents/skills/`) or every project (`~/.agents/skills/`).
 - The tools it must work with (Cursor only, or also Claude Code / Codex).
 
 If any of these is missing and changes the answer, ask. Otherwise proceed.
@@ -66,7 +66,7 @@ npx skills add <owner>/<repo> --skill <skill-name> -a cursor -g
 ```
 
 Then verify, and report the result:
-- The folder exists at `.cursor/skills/<skill-name>/SKILL.md` (or `~/.cursor/skills/<skill-name>/SKILL.md` for global).
+- The folder exists at `.agents/skills/<skill-name>/SKILL.md` (project) or `~/.agents/skills/<skill-name>/SKILL.md` (global). Older setups may use `.cursor/skills/`; Cursor reads both.
 - Frontmatter `name` matches the folder name, and `description` is present.
 - If the skill is Claude-Code-centric (installs to `.claude/skills/`), copy or move its `SKILL.md` to `.cursor/skills/<skill-name>/SKILL.md` — Cursor also reads `.claude/skills/` directly, but the `.cursor/skills/` copy is the explicit, predictable location.
 - Tell the user how to invoke it: `/<skill-name>` for one message, or pin it as a Custom Mode for the session.
@@ -79,6 +79,6 @@ If no credible candidate exists, say so and offer to create a new skill with the
 
 - Read before installing. Never install from a name or a summary alone.
 - Present options; install only after approval.
-- Prefer the project folder (`.cursor/skills/`) for project-specific skills so the skill travels with the repo; use global (`~/.cursor/skills/`) only for personal, cross-project skills.
+- Prefer the project folder (`.agents/skills/`, or `.cursor/skills/`) for project-specific skills so the skill travels with the repo; use a global folder (`~/.agents/skills/`) only for personal, cross-project skills.
 - Keep this skill's own description short and trigger-focused: it is the relevance signal Cursor uses to load it.
-- Do not use this skill to search for, install, or apply anything to a sensitive project the user has excluded from AI assistance (for example a government/court project under a client AI ban). If the user's request touches such a project, stop and ask first.
+- Do not use this skill to search for, install, or apply anything to a sensitive project the user has excluded from AI assistance (for example a client project where AI tools were restricted by contract or policy). If the user's request touches such a project, stop and ask first.

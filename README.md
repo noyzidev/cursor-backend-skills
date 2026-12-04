@@ -1,149 +1,135 @@
-# Cursor Backend Skills — 3 agent skills that stop your coding agent from wasting tokens and time
+# Cursor Backend Skills: 3 agent skills that cut token waste in Cursor, Claude Code, Codex and Antigravity
 
-> 3 agent skills (SKILL.md, open Agent Skills standard) for backend devs: find the right skill, cut token waste, turn repeats into skills. Works in Cursor, Claude Code, Codex and Google Antigravity — same skills, only the install path differs.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills%20(SKILL.md)-6f42c1.svg)](https://agentskills.io/specification)
+[![Works with](https://img.shields.io/badge/works%20with-Cursor%20%7C%20Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-informational.svg)](#install)
+
+> Stop your coding agent from installing blind, re-reading the same files and forgetting your fixes. Three small skills for backend developers: **find the right skill, cut token waste, turn repeated work into new skills.** Nothing changes without your approval.
 
 ```bash
 npx skills add noyzidev/cursor-backend-skills
 ```
 
-## Install for your agent
+By [Quoc Cuong Nguyen](https://noyzidev.com) (backend engineer). More on the [project page](https://noyzidev.com/open-source/cursor-backend-skills/) and at [noyzidev.com](https://noyzidev.com).
 
-| Agent | Install command | Where the skills land |
-|---|---|---|
-| Cursor | `npx skills add noyzidev/cursor-backend-skills -a cursor` | `.agents/skills/` (project) or `~/.agents/skills/` (global); also reads `.cursor/skills/` |
-| Claude Code | `npx skills add noyzidev/cursor-backend-skills -a claude-code` | `.claude/skills/` (project) or `~/.claude/skills/` (global) |
-| Codex | `npx skills add noyzidev/cursor-backend-skills -a codex` | `.agents/skills/` (project, up to the repo root) or `~/.agents/skills/` (global) |
-| Google Antigravity | `npx skills add noyzidev/cursor-backend-skills -a antigravity` | `.agents/skills/` (project) or `~/.gemini/config/skills/` (global) |
+## The problem
 
-Or install with GitHub CLI, which picks the right folder for your agent: `gh skill install noyzidev/cursor-backend-skills --agent cursor` (replace `cursor` with `claude-code`, `codex` or `antigravity`).
+If you use a coding agent on a real backend repo (big API, legacy code, many services) you have probably seen all three:
 
-## The problem: Cursor re-reads files, installs the wrong skill, and forgets your workflow
+1. **The agent installs the first skill it finds.** Nobody read the `SKILL.md`, nobody checked it works in your agent, and skills can run code.
+2. **Context fills up and the session gets worse.** The agent re-reads files, pastes long tool output back, and keeps the same instruction in three places.
+3. **You fix the same thing twice and nothing learns from it.** There is no skill for the pattern because nobody wrote it down.
 
-If you work in Cursor on a real backend repo — Laravel, big API, legacy code — you have seen all three:
-
-1. **You ask for a skill, Cursor installs the first one it finds.** No one read the actual `SKILL.md`. No one checked whether it even works in Cursor. Skills can run arbitrary code, so installing blind is a real risk.
-2. **Your context fills up and the session gets dumber.** The agent re-reads files it already read, pastes huge tool output back into the conversation, and keeps the same instruction in three places at once. You pay for every token of that.
-3. **You do the same fix twice, and nothing learns from it.** The second time you correct the same kind of error, there is still no skill for it — because no one wrote down the pattern.
-
-These three skills fix one problem each. They are small, they say what they do in plain language, and they never change anything without you approving it.
+Each skill below fixes one of these. They are plain Markdown, say what they do, and never change anything until you approve.
 
 ## The 3 skills
 
-| Skill | One line | When it loads |
+| Skill | One line | Loads when |
 |---|---|---|
-| `skill-finder` | Find, evaluate and install Cursor skills from a plain-language description. | You ask for a skill for a task. |
-| `token-optimizer` | Reduce context and token use in Cursor without losing quality. | Context feels bloated, or a session runs long. |
-| `task-observer` | Observe repeated work, log the evidence, and propose new skills — only with your approval. | You repeat a task, or at the weekly review. |
+| [`skill-finder`](skill-finder/SKILL.md) | Find, evaluate and install skills from a plain-language description. | You ask for a skill for a task. |
+| [`token-optimizer`](token-optimizer/SKILL.md) | Measure where tokens go, then cut the biggest bucket without losing quality. | Context feels bloated or a session runs long. |
+| [`task-observer`](task-observer/SKILL.md) | Log repeated work with evidence and propose new skills, only with your approval. | You repeat a task, or at a weekly review. |
 
-### skill-finder — find the right skill, read it first, install only what you choose
+### skill-finder: find the right skill, read it first
 
-**Before:** you describe a need ("I need a skill for API testing") and Cursor installs whatever ranks first. You find out later it was written for Claude Code only, or it was abandoned, or it does something you never asked for.
+**Before:** you ask for "a skill for API testing" and the agent installs whatever ranks first. You learn later it targets another agent, is abandoned, or does something you never asked for.
 
-**After:** `skill-finder` searches the registries in order — `npx skills find` (skills.sh, ranked by real install counts, with security audits), claude-plugins.dev, then SkillsMP — reads the actual `SKILL.md` of the top 3–5 candidates, and scores each 1–5 on relevance, Cursor compatibility, trust, maintenance, and fit with what you already have. It shows you a short table with one risk per candidate, then asks you to pick one. **It never installs a skill without you choosing it.**
+**After:** it searches registries in order (`npx skills find`, then community indexes), reads the real `SKILL.md` of the top 3–5 candidates, scores each 1–5 on relevance, compatibility, trust, maintenance and fit, shows a short table with one risk each, and **installs only the one you pick**.
 
-```bash
-npx skills add noyzidev/cursor-backend-skills --skill skill-finder -a cursor
+```text
+You:   /skill-finder find me a skill that reviews pull requests
+Agent: (asks one clarifying question about scope, then shows a table)
+       | Skill | What it does | Score | Install command | Risk |
+       ... you choose one, or say "create one instead"
 ```
 
-Try it: `/skill-finder` then type `find me a skill that reviews pull requests`.
+### token-optimizer: measure first, then stop re-reading files
 
-### token-optimizer — measure first, then stop re-reading files
+**Before:** a long session re-reads large files, pastes full tool output back, and repeats the same rule in `AGENTS.md`, a rule file and a skill.
 
-**Before:** a long session re-reads the same large files, pastes full tool output back into the chat, and keeps the same rule in `AGENTS.md`, a `.cursor/rules/` file, and a skill at the same time. Tool results alone are usually 80%+ of tokens. One independent test found a memory plugin adding ~1,720 extra input tokens per call — a plugin meant to save tokens cost tokens.
+**After:** it measures first (five buckets: always-loaded instructions, history, tool results, loops and retries, output), then fixes the biggest one. It reads files by structure instead of whole, never re-reads a file it already read, masks long tool output into a one-line reference, delegates exploration to a subagent that returns a summary, and compacts when context passes about 70%.
 
-**After:** `token-optimizer` measures first (five buckets: system instructions, conversation history, tool results, loops/retries, output) and fixes the biggest bucket. It reads files by structure — AST-first, progressive disclosure, never a whole file to find one symbol — never re-reads a file it already read in the session, masks long tool output into a one-line reference, delegates exploration to a subagent that returns only a summary, and compacts when context passes ~70%. It caps always-loaded files at ~200 lines and forbids the same instruction living in three places.
-
-No savings number is promised here, because none was measured on your repo. The skill's job is to measure on your repo first, then optimise what it finds.
-
-```bash
-npx skills add noyzidev/cursor-backend-skills --skill token-optimizer -a cursor
+```text
+You:   /token-optimizer   (context is at ~75% and the session is slowing down)
+Agent: Buckets estimated: tool results is the largest. Plan: stop re-reading
+       two files, summarise the build log, compact with a focus on the current task.
 ```
 
-Try it: `/token-optimizer` in a long session, or when context passes ~70%.
+No savings figure is promised. The skill measures on your repo first.
 
-### task-observer — turn repeated work into your next skill (only with your approval)
+### task-observer: turn repeated work into your next skill
 
-**Before:** you fix the same kind of error twice, restate the same preference twice, and nothing changes. The knowledge stays in the chat and dies there.
+**Before:** you fix the same kind of error twice, restate the same preference twice, and the knowledge stays in the chat.
 
-**After:** `task-observer` logs an observation only when it sees **2 or more instances** of the same pattern — one instance is not a pattern. Each entry records the pattern, a quote from the session as evidence, first-seen and repeat dates, and a candidate skill. At the weekly review it groups the entries, drafts the skill, and **presents the draft and waits for your approval**. Nothing is created, modified, or deleted until you say yes.
+**After:** it logs an observation only at **2 or more instances** of the same pattern, with a quote from the session as evidence. At the weekly review it groups the entries, drafts a skill, and **waits for your approval**. It is not a background daemon: it works only when loaded, so add the short activation block from [INSTALL.md](INSTALL.md) to `AGENTS.md`.
 
-Honest limits, stated in the skill itself: this is **not** a background daemon and **not** fully automatic. It only works when loaded in the session, which is why you add the short activation block to `AGENTS.md` (included in the skill). It never logs secrets, and it never observes or logs work on a project you have excluded from AI assistance.
-
-```bash
-npx skills add noyzidev/cursor-backend-skills --skill task-observer -a cursor
+```text
+You:   /task-observer   (start of session)  /  "what could become a skill?"
+Agent: 3 unreviewed observations. Candidate: "migration-review" (seen 2x, evidence quoted).
+       Draft below. Approve, edit or reject?
 ```
 
-Try it: `/task-observer` at the start of a session, or ask `what could become a skill?`
+The examples above show the shape of an interaction. They are illustrative, not recorded output.
 
-## Before / after at a glance
+## Install
 
-| | Before | After |
-|---|---|---|
-| Finding a skill | Install the first result, hope it works in Cursor | Read the real `SKILL.md`, score 3–5 candidates, you pick one |
-| Long session | Same files re-read, full output pasted back, context over 70% | Measure first, AST-first reads, mask output, compact over 70% |
-| Repeated work | Same fix twice, nothing learned | Pattern logged with evidence at 2+ instances, draft skill proposed at weekly review |
-| Changing a skill | Silent rewrite you never approved | Draft staged first, change only after your approval |
-
-## Install in 30 seconds
-
-Install all three:
+One command installs all three into the current project (the skills CLI needs Node.js):
 
 ```bash
 npx skills add noyzidev/cursor-backend-skills
 ```
 
-Install one skill only:
+One skill, or one agent, or all projects (`-g`):
 
 ```bash
-npx skills add noyzidev/cursor-backend-skills --skill skill-finder -a cursor
-npx skills add noyzidev/cursor-backend-skills --skill token-optimizer -a cursor
-npx skills add noyzidev/cursor-backend-skills --skill task-observer -a cursor
+npx skills add noyzidev/cursor-backend-skills --skill skill-finder
+npx skills add noyzidev/cursor-backend-skills -a claude-code
+npx skills add noyzidev/cursor-backend-skills -g
 ```
 
-Or copy the folders by hand into a project (skills travel with the repo) or globally (all projects on the machine):
+Where the agents read skills (from each agent's official docs):
 
-```bash
-# One project
-cp -r skill-finder token-optimizer task-observer /path/to/project/.cursor/skills/
+| Agent | Project folder | Global folder | Docs |
+|---|---|---|---|
+| Cursor | `.agents/skills/` or `.cursor/skills/` | `~/.agents/skills/` or `~/.cursor/skills/` | [cursor.com/docs/skills](https://cursor.com/docs/skills) |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` | [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) |
+| Codex | `.agents/skills/` (scanned from the working directory up to the repo root) | `~/.agents/skills/` | [developers.openai.com/codex/skills](https://developers.openai.com/codex/skills) |
+| Google Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` | [antigravity.google/docs/skills](https://antigravity.google/docs/skills/) |
 
-# Global, all projects
-cp -r skill-finder token-optimizer task-observer ~/.cursor/skills/
-```
+With skills CLI 1.10.0 (tested on 4 Dec 2026), the files are copied once to `.agents/skills/` (or `~/.agents/skills/` with `-g`) and symlinked to `.claude/skills/` and `~/.gemini/config/skills/` for the agents that read those folders. You can also copy the three folders by hand; see [INSTALL.md](INSTALL.md).
 
-Then open Cursor → **Customize → Skills** and check the three skills appear. Invoke with `/skill-finder`, `/token-optimizer`, `/task-observer`.
+To invoke: `/skill-finder`, `/token-optimizer`, `/task-observer` (Codex: `/skills` or `$skill-finder`).
 
-Full install notes: [INSTALL.md](INSTALL.md).
+## Evidence and limits
 
-## Works in Cursor, Claude Code, Codex and Antigravity
-
-These are agent skills in the open Agent Skills format: one folder per skill with a `SKILL.md` file (YAML frontmatter with `name` and `description`, then Markdown instructions). The same folder works in every agent that reads the standard — only the install path differs. Cursor, Codex and Antigravity share the `.agents/skills/` project folder; Claude Code uses `.claude/skills/`. No `allowed-tools` field is used anywhere, because Cursor does not honour it, and no Claude-only or Cursor-only feature is required by any of the three skills.
-
-Full install notes, including copy-by-hand paths for each agent: [INSTALL.md](INSTALL.md).
-
-## Who made this
-
-Built by [Quoc Cuong Nguyen](https://github.com/noyzidev) (noyzidev), Backend Engineer in Da Nang, 8+ years building APIs and integrations, mainly PHP 8+ / Laravel. These are the three skills from his daily Cursor workflow: finding skills without installing blind, keeping long backend sessions affordable, and turning repeated fixes into reusable skills.
+- `token-optimizer` quotes two public measurements, each with its scope: one memory plugin added about 1,720 input tokens per call in a single small test ([Desoul Lab, 5 Nov 2026](https://lab.desoul.dev/en/guides/memory-across-sessions/)), and in one team's Claude Code logs tool output was about 29% of all re-read tokens and about 51% of the context that grew during a session ([Priberry, Nov 2026](https://priberry.com/research/coding-agent-context/)). Both are single setups, not benchmarks.
+- `task-observer` points to a more mature upstream project, [rebelytics/one-skill-to-rule-them-all](https://github.com/rebelytics/one-skill-to-rule-them-all) (CC BY 4.0), whose README reports 2,600+ observations across 88 skills. That figure is the author's and was not verified here. No text from it is copied into this repo.
+- No skill here promises a percentage of savings.
 
 ## FAQ
 
 **What is an agent skill?**
-An agent skill is a folder with a `SKILL.md` file that teaches a coding agent one task. The agent reads the skill's name and description at startup, then loads the full instructions only when a task matches. Because the format is an open standard, the same skill works in Cursor, Claude Code, Codex, Google Antigravity and other agents that read it — you install the same repo, just to a different folder per agent (see the table at the top).
+A folder with a `SKILL.md` file that teaches a coding agent one task. The agent reads each skill's name and description at startup and loads the full instructions only when a task matches. It is an [open standard](https://agentskills.io/specification), so the same folder works in every agent that supports it.
 
 **Is this free?**
-Yes. MIT licensed. The repo is free on GitHub; a paid pack with updates and support may come later, but nothing in this repo is paywalled.
+Yes, MIT licensed. Nothing in this repo is paywalled.
 
 **Do the skills send my code anywhere?**
-No. They are Markdown instructions read by your local agent. `skill-finder` searches public registries and reads public `SKILL.md` files; it does not upload your code.
+No. They are Markdown instructions read by your local agent. `skill-finder` sends search keywords to public skill registries and reads public `SKILL.md` files; it does not upload your code.
 
 **Will token-optimizer save me X% on tokens?**
-No number is promised. It measures your session first, then optimises the biggest bucket. Savings depend on your repo and your habits — anyone promising a fixed percentage has not measured your repo.
+No number is promised. It measures your session first, then optimises the biggest bucket. Savings depend on your repo and habits.
 
-**Why does task-observer need an AGENTS.md block?**
-Installing a skill alone does not make Cursor load it at session start. The short activation block in the skill tells Cursor to check the observation log each session. Without it, the skill will rarely load on its own.
+**Why does task-observer need an `AGENTS.md` block?**
+Installing a skill does not make the agent load it at session start. The short activation block makes it check the observation log each session. Without it the skill rarely loads on its own.
 
-**Can I use these on a sensitive project?**
-The skills themselves contain a rule for that: `skill-finder` and `task-observer` must not be used to search for, install, or log anything for a project you have excluded from AI assistance (for example a government/court project under a client AI ban). If a request touches such a project, stop and ask first.
+**Can I use these on a project where AI tools are restricted?**
+Not on that project. `skill-finder` and `task-observer` carry a rule not to search for, install or log anything for a project where AI tools are restricted by contract or policy. If a request touches such a project, they stop and ask first.
+
+## Contributing and security
+
+Issues and pull requests are welcome. Please keep skills short, say what they do in plain language, and never add instructions that change files without user approval. Report security concerns by opening a private security advisory on GitHub.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
