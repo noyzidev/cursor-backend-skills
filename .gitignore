@@ -1,0 +1,15 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Cursor local state (do not commit personal Cursor settings)
+.cursor/
+!.cursor/skills/
+
+# Logs and local test output
+*.log
+skill-observations/
