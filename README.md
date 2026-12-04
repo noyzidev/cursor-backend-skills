@@ -1,10 +1,21 @@
-# Cursor Backend Skills — 3 skills that stop Cursor from wasting your tokens and your time
+# Cursor Backend Skills — 3 agent skills that stop your coding agent from wasting tokens and time
 
-> 3 Cursor skills for backend devs: find the right skill, cut token waste, turn repeats into skills.
+> 3 agent skills (SKILL.md, open Agent Skills standard) for backend devs: find the right skill, cut token waste, turn repeats into skills. Works in Cursor, Claude Code, Codex and Google Antigravity — same skills, only the install path differs.
 
 ```bash
 npx skills add noyzidev/cursor-backend-skills
 ```
+
+## Install for your agent
+
+| Agent | Install command | Where the skills land |
+|---|---|---|
+| Cursor | `npx skills add noyzidev/cursor-backend-skills -a cursor` | `.agents/skills/` (project) or `~/.agents/skills/` (global); also reads `.cursor/skills/` |
+| Claude Code | `npx skills add noyzidev/cursor-backend-skills -a claude-code` | `.claude/skills/` (project) or `~/.claude/skills/` (global) |
+| Codex | `npx skills add noyzidev/cursor-backend-skills -a codex` | `.agents/skills/` (project, up to the repo root) or `~/.agents/skills/` (global) |
+| Google Antigravity | `npx skills add noyzidev/cursor-backend-skills -a antigravity` | `.agents/skills/` (project) or `~/.gemini/config/skills/` (global) |
+
+Or install with GitHub CLI, which picks the right folder for your agent: `gh skill install noyzidev/cursor-backend-skills --agent cursor` (replace `cursor` with `claude-code`, `codex` or `antigravity`).
 
 ## The problem: Cursor re-reads files, installs the wrong skill, and forgets your workflow
 
@@ -103,15 +114,20 @@ Then open Cursor → **Customize → Skills** and check the three skills appear.
 
 Full install notes: [INSTALL.md](INSTALL.md).
 
-## Works in Cursor and Claude Code
+## Works in Cursor, Claude Code, Codex and Antigravity
 
-The `SKILL.md` content is compatible with both — only the install path differs. Cursor reads `.cursor/skills/` (project) and `~/.cursor/skills/` (global); Claude Code reads `.claude/skills/`. The `npx skills add ... -a cursor` command installs for Cursor; use `-a claude-code` for Claude Code. No `allowed-tools` field is used anywhere, because Cursor does not honour it.
+These are agent skills in the open Agent Skills format: one folder per skill with a `SKILL.md` file (YAML frontmatter with `name` and `description`, then Markdown instructions). The same folder works in every agent that reads the standard — only the install path differs. Cursor, Codex and Antigravity share the `.agents/skills/` project folder; Claude Code uses `.claude/skills/`. No `allowed-tools` field is used anywhere, because Cursor does not honour it, and no Claude-only or Cursor-only feature is required by any of the three skills.
+
+Full install notes, including copy-by-hand paths for each agent: [INSTALL.md](INSTALL.md).
 
 ## Who made this
 
 Built by [Quoc Cuong Nguyen](https://github.com/noyzidev) (noyzidev), Backend Engineer in Da Nang, 8+ years building APIs and integrations, mainly PHP 8+ / Laravel. These are the three skills from his daily Cursor workflow: finding skills without installing blind, keeping long backend sessions affordable, and turning repeated fixes into reusable skills.
 
 ## FAQ
+
+**What is an agent skill?**
+An agent skill is a folder with a `SKILL.md` file that teaches a coding agent one task. The agent reads the skill's name and description at startup, then loads the full instructions only when a task matches. Because the format is an open standard, the same skill works in Cursor, Claude Code, Codex, Google Antigravity and other agents that read it — you install the same repo, just to a different folder per agent (see the table at the top).
 
 **Is this free?**
 Yes. MIT licensed. The repo is free on GitHub; a paid pack with updates and support may come later, but nothing in this repo is paywalled.

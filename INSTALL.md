@@ -1,5 +1,7 @@
 # Install — cursor-backend-skills
 
+These are agent skills (SKILL.md, open Agent Skills standard). The same three skills work in Cursor, Claude Code, Codex and Google Antigravity — only the folder they land in differs.
+
 ## Option A: one command (recommended)
 
 ```bash
@@ -14,24 +16,33 @@ npx skills add noyzidev/cursor-backend-skills --skill token-optimizer -a cursor
 npx skills add noyzidev/cursor-backend-skills --skill task-observer -a cursor
 ```
 
-For Claude Code instead of Cursor, replace `-a cursor` with `-a claude-code`.
+Pick your agent with `-a`: `-a cursor` (default in the examples above), `-a claude-code` for Claude Code, `-a codex` for Codex, `-a antigravity` for Google Antigravity. Or use GitHub CLI: `gh skill install noyzidev/cursor-backend-skills --agent cursor` (replace `cursor` with `claude-code`, `codex` or `antigravity`).
+
+| Agent | Project folder | Global folder |
+|---|---|---|
+| Cursor | `.agents/skills/` (also reads `.cursor/skills/`) | `~/.agents/skills/` (also reads `~/.cursor/skills/`) |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex | `.agents/skills/` (up to the repo root) | `~/.agents/skills/` |
+| Google Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
 
 ## Option B: copy the folders by hand
 
 ```bash
-# One project — the skills travel with the repo
-cp -r skill-finder token-optimizer task-observer /path/to/project/.cursor/skills/
+# One project — the skills travel with the repo.
+# .agents/skills/ is the shared cross-agent folder (Cursor, Codex, Antigravity);
+# use .claude/skills/ for Claude Code, .cursor/skills/ for Cursor-only setups.
+cp -r skill-finder token-optimizer task-observer /path/to/project/.agents/skills/
 
 # Global — all projects on this machine
-cp -r skill-finder token-optimizer task-observer ~/.cursor/skills/
+cp -r skill-finder token-optimizer task-observer ~/.agents/skills/
 ```
 
 ## Verify
 
-1. Open Cursor → **Customize → Skills**. The three skills should appear.
-2. Check the folders exist: `.cursor/skills/skill-finder/SKILL.md`, `.cursor/skills/token-optimizer/SKILL.md`, `.cursor/skills/task-observer/SKILL.md`.
+1. Open your agent's skills list (Cursor: **Customize → Skills**). The three skills should appear.
+2. Check the folders exist, e.g. `.agents/skills/skill-finder/SKILL.md`, `.agents/skills/token-optimizer/SKILL.md`, `.agents/skills/task-observer/SKILL.md` (or the agent-specific folder from the table above).
 3. Check each `SKILL.md` frontmatter: `name` matches the folder name, `description` is present.
-4. Invoke once: `/skill-finder`, `/token-optimizer`, `/task-observer`.
+4. Invoke once: `/skill-finder`, `/token-optimizer`, `/task-observer` (Codex: `/skills` or `$skill-finder`).
 
 ## Activate task-observer (required, otherwise it rarely loads)
 
